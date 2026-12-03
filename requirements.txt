@@ -1,0 +1,10 @@
+dbt-bigquery>=1.8
+google-cloud-bigquery>=3.20
+db-dtypes>=1.2
+pandas>=2.0
+numpy>=1.26
+scipy>=1.11
+statsmodels>=0.14
+matplotlib>=3.8
+openai>=1.30        # optional: only for analysis/ai_insights.py
+tabulate>=0.9       # optional: table formatting for ai_insights.py

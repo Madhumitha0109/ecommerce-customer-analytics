@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: stg_users
+    description: "One row per registered customer."
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+
+  - name: stg_orders
+    description: "One row per order."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: order_status
+        tests:
+          - accepted_values:
+              values: ['Processing', 'Shipped', 'Complete', 'Cancelled', 'Returned']
+
+  - name: stg_order_items
+    description: "One row per item within an order."
+    columns:
+      - name: order_item_id
+        tests: [unique, not_null]
+      - name: sale_price
+        tests: [not_null]
+
+  - name: stg_products
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+
+  - name: stg_events
+    description: "Website clickstream events."
+    columns:
+      - name: event_id
+        tests: [unique, not_null]
+      - name: event_type
+        tests:
+          - accepted_values:
+              values: ['home', 'department', 'product', 'cart', 'purchase', 'cancel']

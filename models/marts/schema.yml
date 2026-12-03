@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: "One row per order with net revenue and margin."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: net_revenue
+        description: "Revenue excluding cancelled and returned items."
+        tests: [not_null]
+
+  - name: dim_customers
+    description: "One row per customer with lifetime metrics."
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+
+  - name: customer_rfm_segments
+    description: "RFM scores and segment for every customer with at least one valid order."
+    columns:
+      - name: user_id
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: user_id
+      - name: rfm_segment
+        tests:
+          - accepted_values:
+              values: ['Champions', 'Loyal', 'New / Promising', 'At Risk', 'Hibernating', 'Needs Attention']
+
+  - name: cohort_retention
+    description: "Share of each monthly first-purchase cohort that ordered again N months later."
+
+  - name: fct_sessions
+    description: "One row per session with funnel flags."
+    columns:
+      - name: session_id
+        tests: [unique, not_null]
