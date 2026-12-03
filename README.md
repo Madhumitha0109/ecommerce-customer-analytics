@@ -5,7 +5,7 @@ raw data → tested **dbt** models in **BigQuery** → customer segmentation, co
 a **Looker Studio** dashboard → statistical **experiment analysis** in Python → AI-drafted retention actions.
 
 > Author: **Madhumitha Ramakrishnan** · M.Sc. Data Science & Analytics, SRH University Heidelberg
-> [LinkedIn](https://linkedin.com/in/madhumitha-ramakrishnan-6a5998355) · [Live dashboard](ADD_LOOKER_STUDIO_LINK)
+> [LinkedIn](https://linkedin.com/in/madhumitha-ramakrishnan-6a5998355) · [GitHub](https://github.com/Madhumitha0109)
 
 ---
 
@@ -37,21 +37,46 @@ Details: [docs/architecture.md](docs/architecture.md)
 | `cohort_retention` | cohort month × months since first order | Retention rate |
 | `fct_sessions` | web session | Product view → cart → purchase funnel |
 
-**Data quality:** 24 schema tests + 2 custom tests, run with `dbt build`
+**Data quality:** 24 schema tests + 2 custom tests, all passing with `dbt build`
 (unique/not-null keys, accepted status values, referential integrity, retention between 0–1, net ≤ gross revenue).
 
 ## Key findings
-<!-- Fill these in from YOUR results after running the project. Use real numbers only. -->
-- Net revenue of **$___** after excluding cancelled and returned items; return rate **___%**.
-- **___%** of buyers are *Champions* and generate **___%** of revenue; **___%** are *At Risk*.
-- Month-1 retention averages **___%**, so most customers buy only once. → Retention is the biggest lever.
-- **___** traffic converts best (**___%** of sessions purchase); **___** converts worst.
-- To detect a +5% relative uplift in conversion, a test needs **___ sessions per group**.
-  The A/A test on real sessions passed the SRM check (p = ___) and showed no false difference (p = ___).
+*Results as of 3 Dec 2026. Google refreshes the source data daily, so numbers shift slightly over time.*
+
+**Customer segments (RFM): 66,048 buyers, $8.08M net revenue**
+
+| Segment | Customers | % of buyers | % of revenue |
+|---|---:|---:|---:|
+| At Risk | 12,952 | 19.6% | **28.1%** |
+| Champions | 8,149 | 12.3% | **26.0%** |
+| Loyal | 17,191 | 26.0% | 23.3% |
+| New / Promising | 9,167 | 13.9% | 9.8% |
+| Needs Attention | 9,592 | 14.5% | 7.8% |
+| Hibernating | 8,997 | 13.6% | 5.0% |
+
+- **At Risk is the largest revenue segment**: former high-value customers who stopped buying hold 28.1% of revenue. A win-back campaign is the biggest single opportunity.
+- **Champions** are 12.3% of buyers but bring in 26.0% of revenue.
+- At Risk, Champions and Loyal together are 57.9% of buyers and **77.4% of revenue**.
+
+**Retention: most customers buy only once**
+- Only **3.2%** of customers order again one month after their first purchase, **2.2%** after three months and **1.8%** after six.
+- Retention, not acquisition, is the main growth lever.
+
+**Funnel by traffic channel: 680,905 sessions**
+- Session conversion is almost identical across channels (26.1% Organic to 26.7% YouTube, a gap under 0.6 percentage points).
+- **Email** brings 45% of all sessions, so it is the most important channel by volume.
+
+**Experiment readiness (A/B testing)**
+- Baseline session conversion: **26.6%**.
+- Detecting a **+5%** relative uplift needs **17,626 sessions per group**; +2% needs 109,153.
+- **A/A test on real sessions** passed: balanced split (SRM p = 0.65) and no false difference (p = 0.92, lift +0.04%).
+- A simulated +5% uplift was detected (measured +5.05%, p < 0.001), confirming the test pipeline works.
+
+## Data lineage (dbt docs)
+![dbt lineage graph](dashboards/lineage.png)
 
 ## Dashboard
-![Overview](dashboards/overview.png)
-Build guide: [dashboards/looker_studio_guide.md](dashboards/looker_studio_guide.md)
+Looker Studio build guide: [dashboards/looker_studio_guide.md](dashboards/looker_studio_guide.md)
 
 ## Experiment analysis
 `analysis/experiment_analysis.py` runs on the real `fct_sessions` table:
